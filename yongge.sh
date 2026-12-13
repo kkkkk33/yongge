@@ -1,4 +1,4 @@
-cat > /root/yongge.sh <<'EOF'
+
 #!/usr/bin/env bash
 
 # ============================================================
@@ -11,6 +11,36 @@ set -o pipefail
 URL="https://raw.githubusercontent.com/yonggekkk/sing-box-yg/main/sb.sh"
 CONFIG="/root/.config/yongge-telegram.env"
 LOG_FILE="/var/log/yongge-sb-install.log"
+
+# ---------- 参数处理 ----------
+case "${1:-}" in
+    -l)
+        echo "勇哥 Sing-box 原版启动器"
+        echo "原版地址：$URL"
+        echo "Telegram 推送：支持"
+        echo "安装命令：bash yongge.sh -i"
+        exit 0
+        ;;
+    -i)
+        ;;
+    *)
+        echo "用法："
+        echo "  -l    查看脚本信息"
+        echo "  -i    自动执行安装"
+        exit 1
+        ;;
+esac
+
+# ---------- 权限检查 ----------
+if [[ "$EUID" -ne 0 ]]; then
+    echo "请使用 root 权限运行！"
+    exit 1
+fi
+
+if ! command -v curl >/dev/null 2>&1; then
+    echo "缺少 curl，无法下载原版脚本。"
+    exit 1
+fi
 
 # ---------- Telegram 配置 ----------
 TG_TOKEN="${TG_TOKEN:-8526087156:AAHR5forb44MA061r0zgcPMiGtkkxHD5K6o}"
@@ -35,17 +65,6 @@ tg_send() {
         --data-urlencode "text=${MESSAGE}" \
         >/dev/null 2>&1 || true
 }
-
-# ---------- 权限检查 ----------
-if [[ "$EUID" -ne 0 ]]; then
-    echo "请使用 root 权限运行！"
-    exit 1
-fi
-
-if ! command -v curl >/dev/null 2>&1; then
-    echo "缺少 curl，无法下载原版脚本。"
-    exit 1
-fi
 
 # ---------- 下载原版脚本 ----------
 TMP_SCRIPT="$(mktemp)" || exit 1
@@ -89,8 +108,6 @@ echo "后续输入：默认回车"
 echo "=========================================="
 
 # ---------- 执行原版脚本 ----------
-# 不修改原版脚本内容。
-# 第一次输入 1，后续持续发送空行。
 set +e
 {
     printf '1\n'
@@ -107,6 +124,7 @@ if [[ "$INSTALL_STATUS" -eq 0 ]]; then
 服务器：${SERVER_NAME}
 IP：${SERVER_IP}
 日志：${LOG_FILE}"
+
     echo "=========================================="
     echo "原版脚本执行结束，退出码：0"
     echo "=========================================="
@@ -116,13 +134,11 @@ else
 服务器：${SERVER_NAME}
 IP：${SERVER_IP}
 日志：${LOG_FILE}"
+
     echo "=========================================="
     echo "原版脚本执行失败，退出码：${INSTALL_STATUS}"
     echo "=========================================="
 fi
 
 exit "$INSTALL_STATUS"
-EOF
-
-chmod +x /root/yongge.sh
 
