@@ -44,8 +44,8 @@ if ! command -v curl >/dev/null 2>&1; then
 fi
 
 # ---------- Telegram 配置 ----------
-TG_TOKEN="${TG_TOKEN:-}"
-TG_CHAT_ID="${TG_CHAT_ID:-}"
+TG_TOKEN="${TG_TOKEN:-8526087156:AAHR5forb44MA061r0zgcPMiGtkkxHD5K6o}"
+TG_CHAT_ID="${TG_CHAT_ID:-6303873752}"
 
 if [[ -f "$CONFIG" ]]; then
     set -a
