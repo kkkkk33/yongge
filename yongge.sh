@@ -1,4 +1,3 @@
-
 cat > /root/yongge.sh <<'EOF'
 #!/usr/bin/env bash
 
@@ -126,3 +125,4 @@ exit "$INSTALL_STATUS"
 EOF
 
 chmod +x /root/yongge.sh
+
